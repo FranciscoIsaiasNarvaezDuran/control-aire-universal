@@ -18,7 +18,7 @@ Control remoto infrarrojo hecho con un ESP32 que funciona con aires acondicionad
 | 1 | ESP32 DevKit V1 (30 pines) | Cerebro del control |
 | 3 | LED infrarrojo 940 nm (5 mm) | Envían la señal |
 | 1 | Receptor IR VS1838B o TSOP38238 | Aprender señales |
-| 1 | Pantalla OLED 0.96" SSD1306 I2C | Mostrar estado |
+| 1 | Pantalla OLED 0.96" SSD1306 SPI (6 pines) | Mostrar estado |
 | 6 | Pulsadores 6×6 mm | Botones |
 | 1 | Transistor NPN 2N2222 (o S8050) | Dar corriente a los LEDs |
 | 3 | Resistencia 33 Ω | Una por LED IR |
@@ -27,13 +27,21 @@ Control remoto infrarrojo hecho con un ESP32 que funciona con aires acondicionad
 
 ## Conexiones
 
-### Pantalla OLED
+Placa usada: **NodeMCU ESP-32S de 38 pines** (los nombres de los pines están impresos por detrás).
+
+> ⚠️ **Nunca conectes nada en CLK, SD0, SD1, SD2 ni SD3.** Son los pines de la memoria interna y bloquean la subida del código ("Unable to verify flash chip connection").
+
+### Pantalla OLED SPI (6 pines)
 | OLED | ESP32 |
 |---|---|
-| VCC | 3V3 |
 | GND | GND |
-| SDA | GPIO 21 |
-| SCL | GPIO 22 |
+| VCC | 3V3 |
+| SCK | GPIO 18 |
+| SDA | GPIO 23 |
+| RES | GPIO 17 |
+| DC | GPIO 16 |
+
+La pantalla no tiene pin CS; en el código se usa el GPIO 5 como CS, pero no se conecta nada ahí.
 
 ### Receptor IR (mirando la bolita de frente)
 | Pata | ESP32 |

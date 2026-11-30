@@ -4,25 +4,29 @@
    Botones físicos + pantalla OLED + WiFi (para tu IA)
   ============================================================
 
-  CONEXIONES (resumen)
-  --------------------
+  CONEXIONES (placa NodeMCU ESP-32S de 38 pines; nombres impresos por detrás)
+  --------------------------------------------------------------------------
+  ¡NUNCA conectar nada en CLK, SD0, SD1, SD2, SD3! (son de la memoria interna)
+
+  Pantalla OLED SPI de 6 pines (GND, VCC, SCK, SDA, RES, DC):
+    GND -> GND    VCC -> 3V3
+    SCK -> P18    SDA -> P23
+    RES -> P17    DC  -> P16
+
   LEDs IR (con transistor 2N2222):
-    VIN (5V) -> resistencia 33 ohm -> pata LARGA del LED (+)   (x3 LEDs, cada uno con su resistencia)
+    5V -> resistencia 33 ohm -> pata LARGA del LED (+)   (x3 LEDs, cada uno con su resistencia)
     pata CORTA del LED (-) -> Colector del transistor
     Emisor del transistor -> GND
-    GPIO 4 -> resistencia 1k -> Base del transistor
+    P4 -> resistencia 1k -> Base del transistor
 
   Receptor IR (VS1838B / TSOP38238), mirando la "bolita" de frente:
-    pata izquierda (OUT) -> GPIO 14
+    pata izquierda (OUT) -> P14
     pata del medio (GND) -> GND
     pata derecha (VCC)   -> 3V3
 
-  Pantalla OLED I2C:
-    VCC -> 3V3   GND -> GND   SDA -> GPIO 21   SCL -> GPIO 22
-
-  Botones (una pata al GPIO, la otra a GND):
-    Encender -> GPIO 32     Temp + -> GPIO 33     Temp - -> GPIO 25
-    Modo     -> GPIO 26     Ventilador -> GPIO 27 Config -> GPIO 13
+  Botones (una pata al pin, la diagonal opuesta a GND):
+    Encender -> P32     Temp + -> P33         Temp - -> P25
+    Modo     -> P26     Ventilador -> P27     Config -> P13
 
   BOTÓN CONFIG
   ------------
@@ -51,7 +55,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Preferences.h>
-#include <Wire.h>
+#include <SPI.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <IRremoteESP8266.h>
@@ -65,6 +69,11 @@ const char* WIFI_NOMBRE = "TU_WIFI";
 const char* WIFI_CLAVE  = "TU_CLAVE";
 
 // ---------- PINES ----------
+// Pantalla SPI (SCK = 18 y SDA = 23 los usa SPI automáticamente)
+const int8_t PIN_OLED_DC  = 16;
+const int8_t PIN_OLED_RES = 17;
+const int8_t PIN_OLED_CS  = 5;    // tu pantalla no tiene CS: NO conectes nada aquí
+
 const uint16_t PIN_LED_IR      = 4;
 const uint16_t PIN_RECEPTOR_IR = 14;
 
@@ -73,7 +82,7 @@ const int B_ENCENDER = 0, B_TEMP_MAS = 1, B_TEMP_MENOS = 2, B_MODO = 3, B_VENT =
 const uint8_t PINES_BOTON[TOTAL_BOTONES] = {32, 33, 25, 26, 27, 13};
 
 // ---------- OBJETOS ----------
-Adafruit_SSD1306 pantalla(128, 64, &Wire, -1);
+Adafruit_SSD1306 pantalla(128, 64, &SPI, PIN_OLED_DC, PIN_OLED_RES, PIN_OLED_CS);
 IRac aire(PIN_LED_IR);                         // envía en el "idioma" de cada marca
 IRsend emisor(PIN_LED_IR);                     // para señales copiadas
 IRrecv receptor(PIN_RECEPTOR_IR, 1024, 50, true);
@@ -504,8 +513,8 @@ void setup() {
     inicioPulsacion[i] = 0;
   }
 
-  if (!pantalla.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    Serial.println("No se encontro la pantalla OLED (revisa SDA/SCL)");
+  if (!pantalla.begin(SSD1306_SWITCHCAPVCC)) {
+    Serial.println("No se pudo iniciar la pantalla OLED");
   }
   pantalla.clearDisplay();
   pantalla.setTextColor(SSD1306_WHITE);
