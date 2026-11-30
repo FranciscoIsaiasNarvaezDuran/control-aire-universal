@@ -11,11 +11,24 @@ Control remoto infrarrojo hecho con un ESP32 que funciona con aires acondicionad
 - **API por WiFi** para integrarlo con otras aplicaciones o una IA.
 - Guarda la configuración aunque se desconecte.
 
+## Bitácora del proceso
+
+El proyecto se arma por etapas, probando cada componente antes de pasar al siguiente. En [`pruebas/`](pruebas/) está documentado cada paso, con su código de prueba, los errores que aparecieron y cómo se solucionaron.
+
+| Etapa | Estado |
+|---|---|
+| [01 - ESP32](pruebas/01-esp32/) | ✅ Listo |
+| [02 - Pantalla OLED](pruebas/02-pantalla-oled/) | ✅ Listo |
+| [03 - Botones](pruebas/03-botones/) | 🔧 En progreso |
+| 04 - Receptor IR | ⏳ Pendiente |
+| 05 - LEDs IR | ⏳ Pendiente |
+| 06 - Código completo | ⏳ Pendiente |
+
 ## Componentes
 
 | Cantidad | Componente | Uso |
 |---|---|---|
-| 1 | ESP32 DevKit V1 (30 pines) | Cerebro del control |
+| 1 | NodeMCU ESP-32S (38 pines, USB-C, chip USB CP2102) | Cerebro del control |
 | 3 | LED infrarrojo 940 nm (5 mm) | Envían la señal |
 | 1 | Receptor IR VS1838B o TSOP38238 | Aprender señales |
 | 1 | Pantalla OLED 0.96" SSD1306 SPI (6 pines) | Mostrar estado |
